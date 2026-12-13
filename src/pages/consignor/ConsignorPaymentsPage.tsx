@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { paymentsApi, usersApi } from '../../api';
-import { Payment, PaymentSummary, User } from '../../types';
+import { paymentsApi, usersApi, consignmentsApi } from '../../api';
+import { Payment, PaymentSummary, User, Consignment } from '../../types';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { StatCard } from '../../components/common/StatCard';
 import { Modal } from '../../components/common/Modal';
-import { DollarSign, CreditCard, Clock, Plus, TrendingUp } from 'lucide-react';
+import { DollarSign, CreditCard, Clock, Package, Plus, TrendingUp } from 'lucide-react';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import toast from 'react-hot-toast';
 
@@ -12,12 +12,14 @@ export const ConsignorPaymentsPage: React.FC = () => {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [summary, setSummary] = useState<PaymentSummary | null>(null);
   const [consignees, setConsignees] = useState<User[]>([]);
+  const [consignments, setConsignments] = useState<Consignment[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const [paymentForm, setPaymentForm] = useState({
     payerId: '',
+    consignmentId: '',
     amount: '',
     category: 'SETTLEMENT' as 'SETTLEMENT' | 'ADVANCE',
     notes: '',
@@ -26,16 +28,18 @@ export const ConsignorPaymentsPage: React.FC = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [payRes, sumRes, userRes] = await Promise.all([
+      const [payRes, sumRes, userRes, csgRes] = await Promise.all([
         paymentsApi.getPayments(),
         paymentsApi.getSummary(),
         usersApi.getUsers(),
+        consignmentsApi.getConsignments(),
       ]);
       if (payRes.success && payRes.data) setPayments(payRes.data);
       if (sumRes.success && sumRes.data) setSummary(sumRes.data);
       if (userRes.success && userRes.data) {
         setConsignees(userRes.data.filter((u) => u.role === 'CONSIGNEE'));
       }
+      if (csgRes.success && csgRes.data) setConsignments(csgRes.data);
     } catch (err) {
       toast.error('Failed to load payment history');
     } finally {
@@ -47,6 +51,15 @@ export const ConsignorPaymentsPage: React.FC = () => {
     fetchData();
   }, []);
 
+  // Consignments (accepted/completed) belonging to the currently selected consignee
+  const payerConsignments = paymentForm.payerId
+    ? consignments.filter(
+        (c) =>
+          c.consigneeId === paymentForm.payerId &&
+          (c.status === 'ACCEPTED' || c.status === 'COMPLETED')
+      )
+    : [];
+
   const handleRecordPayment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!paymentForm.payerId || !paymentForm.amount || Number(paymentForm.amount) <= 0) {
@@ -57,15 +70,16 @@ export const ConsignorPaymentsPage: React.FC = () => {
     setSubmitting(true);
     try {
       await paymentsApi.createPayment({
-        receiverId: paymentForm.payerId, // Recording cash received
+        payerId: paymentForm.payerId, // Consignee paying cash
         amount: Number(paymentForm.amount),
         category: paymentForm.category,
+        consignmentId: paymentForm.consignmentId || undefined,
         notes: paymentForm.notes,
       });
 
       toast.success('Cash payment received recorded successfully!');
       setIsModalOpen(false);
-      setPaymentForm({ payerId: '', amount: '', category: 'SETTLEMENT', notes: '' });
+      setPaymentForm({ payerId: '', consignmentId: '', amount: '', category: 'SETTLEMENT', notes: '' });
       fetchData();
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Failed to record cash payment');
@@ -97,7 +111,7 @@ export const ConsignorPaymentsPage: React.FC = () => {
         <div>
           <h1 className="text-2xl font-black text-foreground">Cash Payments & Settlements</h1>
           <p className="text-xs text-muted-foreground mt-1">
-            Track cash payments received from consignees, log cash handovers, advance payments, and unpaid balances.
+            Track the value of consignments accepted by each consignee, log cash payments received (settlements & advance payments), and monitor outstanding balances.
           </p>
         </div>
 
@@ -119,32 +133,39 @@ export const ConsignorPaymentsPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             <StatCard
-              title="Total Earnings (Your Share)"
-              value={formatCurrency(summary.totalSalesValue)}
-              icon={DollarSign}
+              title="Total Consigned Goods Value"
+              value={formatCurrency(summary.totalConsignedValue)}
+              icon={Package}
               color="emerald"
-              description="Your commission from total sales"
+              description="Total value of consignments accepted by consignees"
             />
             <StatCard
               title="Total Cash Received"
               value={formatCurrency(summary.totalCashPaid)}
               icon={DollarSign}
               color="cyan"
-              description="Cash payments received from consignees"
+              description="Payments received (advance payments reduce what is owed)"
             />
             <StatCard
               title="Outstanding Unpaid Balance"
               value={formatCurrency(summary.outstandingBalance)}
               icon={Clock}
               color="amber"
-              description="Remaining balance owed to you"
+              description="What consignees still owe you (consigned value - payments - returns)"
             />
             <StatCard
               title="Advance Payment Credit"
               value={formatCurrency(summary.advanceAmount)}
               icon={CreditCard}
               color="violet"
-              description="Advance cash received"
+              description="Overpaid / advance cash on account"
+            />
+            <StatCard
+              title="Returned Goods Value"
+              value={formatCurrency(summary.totalReturnValue)}
+              icon={TrendingUp}
+              color="rose"
+              description="Value of returned goods deducted from balances"
             />
           </div>
         </div>
@@ -222,6 +243,29 @@ export const ConsignorPaymentsPage: React.FC = () => {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-muted-foreground mb-1">
+                Consignment (Optional)
+              </label>
+              <select
+                value={paymentForm.consignmentId}
+                onChange={(e) => setPaymentForm({ ...paymentForm, consignmentId: e.target.value })}
+                className="w-full px-4 py-3 rounded-xl bg-input border border-border text-foreground text-xs focus:outline-none"
+              >
+                <option value="">-- Not linked to a specific consignment --</option>
+                {payerConsignments.map((csg) => (
+                  <option key={csg.id} value={csg.id}>
+                    {csg.code} ({formatCurrency(csg.totalAmount)})
+                  </option>
+                ))}
+              </select>
+              {paymentForm.payerId && payerConsignments.length === 0 && (
+                <p className="text-[10px] text-muted-foreground mt-1">
+                  No active consignments for this consignee to reference.
+                </p>
+              )}
             </div>
 
             <div>

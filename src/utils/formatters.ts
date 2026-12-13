@@ -40,13 +40,11 @@ export const getStatusBadgeClass = (status: string): string => {
       return 'bg-amber-500/10 text-amber-400 border border-amber-500/20';
     case 'INACTIVE':
     case 'REJECTED':
-    case 'FAILED':
     case 'OUT_OF_STOCK':
     case 'SUSPENDED':
     case 'DISCONTINUED':
       return 'bg-rose-500/10 text-rose-400 border border-rose-500/20';
     case 'CONSIGNMENT_OUT':
-    case 'SALE':
     case 'RETURN':
     default:
       return 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20';

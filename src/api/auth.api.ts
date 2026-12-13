@@ -7,7 +7,7 @@ export interface RegisterPayload {
   email: string;
   phone?: string;
   password: string;
-  role: 'ADMIN' | 'CONSIGNOR' | 'CONSIGNEE';
+  role: 'CONSIGNOR' | 'CONSIGNEE';
 }
 
 export interface LoginPayload {
@@ -52,6 +52,10 @@ export const authApi = {
   },
   changePassword: async (payload: { currentPassword: string; newPassword: string }) => {
     const res = await api.put<ApiResponse<{ message: string }>>('/auth/change-password', payload);
+    return res.data;
+  },
+  deleteAccount: async () => {
+    const res = await api.delete<ApiResponse<{ message: string }>>('/auth/me');
     return res.data;
   },
 };

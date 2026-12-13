@@ -4,8 +4,8 @@ import { Return, Product, ReturnStatus } from '../../types';
 import { Badge } from '../../components/common/Badge';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { Modal } from '../../components/common/Modal';
-import { RotateCcw, Check, X, Plus } from 'lucide-react';
-import { formatDate } from '../../utils/formatters';
+import { RotateCcw, Check, X, Plus, TrendingDown } from 'lucide-react';
+import { formatDate, formatCurrency } from '../../utils/formatters';
 import toast from 'react-hot-toast';
 
 export const ConsignorReturnsPage: React.FC = () => {
@@ -99,13 +99,32 @@ export const ConsignorReturnsPage: React.FC = () => {
       </div>
 
       <div className="rounded-3xl bg-card border border-border overflow-hidden">
+        {/* Approved/completed return value summary */}
+        {(() => {
+          const deductedReturns = returns.filter((r) => r.status === 'APPROVED' || r.status === 'COMPLETED');
+          if (deductedReturns.length === 0) return null;
+          const totalDeducted = deductedReturns.reduce((acc, r) => acc + Number(r.value || 0), 0);
+          return (
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-border bg-muted/40">
+              <div className="flex items-center gap-2 text-xs font-bold text-card-foreground">
+                <TrendingDown className="w-4 h-4 text-amber-500" />
+                Returned goods pending to be deducted from consignee balances
+              </div>
+              <span className="text-xs font-extrabold text-amber-500">
+                {formatCurrency(totalDeducted)} deducted ({deductedReturns.length} return{deductedReturns.length === 1 ? '' : 's'})
+              </span>
+            </div>
+          );
+        })()}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="text-muted-foreground uppercase tracking-wider text-[10px] bg-muted/50 border-b border-border">
               <tr>
                 <th className="p-4">Return #</th>
+                <th className="p-4">Returned By (Consignee)</th>
                 <th className="p-4">Product Name</th>
                 <th className="p-4">Quantity</th>
+                <th className="p-4">Value</th>
                 <th className="p-4">Reason</th>
                 <th className="p-4">Status</th>
                 <th className="p-4">Requested Date</th>
@@ -115,7 +134,7 @@ export const ConsignorReturnsPage: React.FC = () => {
             <tbody className="divide-y divide-border text-card-foreground font-medium">
               {returns.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-muted-foreground text-xs">
+                  <td colSpan={9} className="p-8 text-center text-muted-foreground text-xs">
                     No product return requests logged.
                   </td>
                 </tr>
@@ -123,8 +142,16 @@ export const ConsignorReturnsPage: React.FC = () => {
                 returns.map((ret) => (
                   <tr key={ret.id} className="hover:bg-muted/40 transition">
                     <td className="p-4 font-extrabold text-primary">{ret.returnNumber}</td>
+                    <td className="p-4 font-bold">
+                      {ret.requestedByUser
+                        ? `${ret.requestedByUser.firstName} ${ret.requestedByUser.lastName}`
+                        : ret.consignment?.consignee
+                        ? `${ret.consignment.consignee.firstName} ${ret.consignment.consignee.lastName}`
+                        : 'Consignee'}
+                    </td>
                     <td className="p-4 font-bold">{ret.product?.name || 'Product'}</td>
                     <td className="p-4 font-extrabold text-foreground">{ret.quantity} pcs</td>
+                    <td className="p-4 font-extrabold text-amber-500">{formatCurrency(ret.value || 0)}</td>
                     <td className="p-4 text-muted-foreground">{ret.reason}</td>
                     <td className="p-4">
                       <Badge status={ret.status} size="sm" />

@@ -11,7 +11,7 @@ import { LoginPage } from '../pages/public/LoginPage';
 import { RegisterPage } from '../pages/public/RegisterPage';
 
 // Shared category management
-import { CategoryManagementPage } from '../pages/admin/CategoryManagementPage';
+import { CategoryManagementPage } from '../pages/shared/CategoryManagementPage';
 
 // Consignor pages
 import { ConsignorDashboard } from '../pages/consignor/ConsignorDashboard';
@@ -25,6 +25,7 @@ import { ConsignorProfilePage } from '../pages/consignor/ConsignorProfilePage';
 // Consignee pages
 import { ConsigneeDashboard } from '../pages/consignee/ConsigneeDashboard';
 import { ConsigneeBrowseProductsPage } from '../pages/consignee/ConsigneeBrowseProductsPage';
+import { ConsigneeRequestsPage } from '../pages/consignee/ConsigneeRequestsPage';
 import { ConsigneeInventoryPage } from '../pages/consignee/ConsigneeInventoryPage';
 import { ConsigneePaymentsPage } from '../pages/consignee/ConsigneePaymentsPage';
 import { ConsigneeReturnsPage } from '../pages/consignee/ConsigneeReturnsPage';
@@ -61,6 +62,7 @@ export const AppRoutes: React.FC = () => {
           <Route element={<RoleRoute allowedRoles={['CONSIGNEE']} />}>
             <Route path="/consignee/dashboard" element={<ConsigneeDashboard />} />
             <Route path="/consignee/browse" element={<ConsigneeBrowseProductsPage />} />
+            <Route path="/consignee/requests" element={<ConsigneeRequestsPage />} />
             <Route path="/consignee/inventory" element={<ConsigneeInventoryPage />} />
             <Route path="/consignee/payments" element={<ConsigneePaymentsPage />} />
             <Route path="/consignee/returns" element={<ConsigneeReturnsPage />} />

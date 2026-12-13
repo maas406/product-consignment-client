@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Mail, Lock, ArrowRight, AlertCircle } from 'lucide-react';
+import { Mail, Lock, ArrowRight, AlertCircle, Eye, EyeClosed } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export const LoginPage: React.FC = () => {
@@ -12,6 +12,7 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,8 +30,10 @@ export const LoginPage: React.FC = () => {
       if (user.role === 'CONSIGNOR') navigate('/consignor/dashboard');
       else navigate('/consignee/dashboard');
     } catch (err) {
+      console.log(err)
       const msg = (err as Error).message || 'Login failed';
       setError(msg);
+      console.log(msg)
       toast.error(msg);
     } finally {
       setLoading(false);
@@ -72,13 +75,14 @@ export const LoginPage: React.FC = () => {
           <div className="relative">
             <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
-              type="password"
+              type={ showPassword ? "text" : "password"}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               className="w-full pl-10 pr-4 py-3 rounded-xl bg-input border border-border text-foreground text-xs placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition"
             />
+            <button className="absolute right-4 top-[40%] -translate-y-1/2 size-3.5 text-muted-foreground"  onClick={() => setShowPassword(!showPassword)}>{showPassword ? <Eye/> : <EyeClosed/>}</button>
           </div>
         </div>
 

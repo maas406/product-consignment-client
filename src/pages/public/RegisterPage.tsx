@@ -106,7 +106,7 @@ export const RegisterPage: React.FC = () => {
                 required
                 value={formData.firstName}
                 onChange={handleChange}
-                placeholder="John"
+                placeholder="abdul"
                 className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-input border border-border text-foreground text-xs placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition"
               />
             </div>
@@ -120,7 +120,7 @@ export const RegisterPage: React.FC = () => {
               required
               value={formData.lastName}
               onChange={handleChange}
-              placeholder="Doe"
+              placeholder="ahmad"
               className="w-full px-3 py-2.5 rounded-xl bg-input border border-border text-foreground text-xs placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition"
             />
           </div>
@@ -136,7 +136,7 @@ export const RegisterPage: React.FC = () => {
               required
               value={formData.email}
               onChange={handleChange}
-              placeholder="john@example.com"
+              placeholder="abdul@example.com"
               className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-input border border-border text-foreground text-xs placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition"
             />
           </div>

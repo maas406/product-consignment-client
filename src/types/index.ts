@@ -8,11 +8,9 @@ export type ConsignmentStatus =
   | 'REQUESTED'
   | 'ACCEPTED'
   | 'REJECTED'
-  | 'DISPATCHED'
-  | 'COMPLETED'
-  | 'CANCELLED';
+  | 'COMPLETED';
 
-export type PaymentStatus = 'PAID' | 'PENDING' | 'FAILED';
+export type PaymentStatus = 'PAID' | 'PENDING';
 
 export type PaymentMethod = 'CASH';
 
@@ -20,7 +18,7 @@ export type PaymentType = 'SETTLEMENT' | 'ADVANCE';
 
 export type PaymentCategory = 'SETTLEMENT' | 'ADVANCE';
 
-export type StockMovementType = 'CONSIGNMENT_OUT' | 'SALE' | 'RETURN' | 'RESTOCK' | 'ADJUSTMENT';
+export type StockMovementType = 'CONSIGNMENT_OUT' | 'RETURN' | 'RESTOCK' | 'ADJUSTMENT';
 
 export type ReturnStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'COMPLETED';
 
@@ -78,11 +76,8 @@ export interface Product {
   name: string;
   description?: string | null;
   sku?: string | null;
-  barcode?: string | null;
   quantity: number;
   unitPrice: number;
-  consignorRate?: number | null;
-  consigneeRate?: number | null;
   status: ProductStatus;
   createdAt?: string;
   updatedAt?: string;
@@ -97,7 +92,6 @@ export interface ConsignmentItem {
   consignmentId: string;
   productId: string;
   quantity: number;
-  quantitySold: number;
   quantityReturned: number;
   unitPrice: number;
   createdAt?: string;
@@ -121,43 +115,12 @@ export interface Consignment {
   items?: ConsignmentItem[];
 }
 
-export interface SaleItem {
-  id: string;
-  saleId: string;
-  productId: string;
-  quantity: number;
-  unitPrice: number;
-  totalPrice: number;
-  consignorShare: number;
-  consigneeShare: number;
-  adminShare: number;
-  product?: Product;
-}
-
-export interface Sale {
-  id: string;
-  receiptNumber: string;
-  consigneeId: string;
-  totalAmount: number;
-  consignorEarnings: number;
-  consigneeEarnings: number;
-  adminEarnings: number;
-  paymentMethod: PaymentMethod;
-  paymentStatus: PaymentStatus;
-  customerName?: string | null;
-  customerPhone?: string | null;
-  notes?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
-  consignee?: User;
-  items?: SaleItem[];
-}
-
 export interface Payment {
   id: string;
   reference: string;
   payerId?: string;
   receiverId?: string;
+  consignmentId?: string | null;
   userId?: string;
   amount: number;
   category?: PaymentCategory;
@@ -169,32 +132,17 @@ export interface Payment {
   updatedAt?: string;
   payer?: User;
   receiver?: User;
+  consignment?: Consignment;
   user?: User;
 }
 
 export interface PaymentSummary {
-  totalSalesValue: number;
+  totalConsignedValue: number;
+  totalReturnValue: number;
   totalCashPaid: number;
   outstandingBalance: number;
   advanceAmount: number;
   paymentStatus: 'PAID' | 'PARTIALLY_PAID' | 'UNPAID' | 'ADVANCE_CREDIT' | 'SETTLED';
-}
-
-export interface Commission {
-  id: string;
-  saleId: string;
-  consignorId: string;
-  consigneeId: string;
-  saleAmount: number;
-  consignorShare: number;
-  consigneeShare: number;
-  adminShare: number;
-  isSettled: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-  sale?: Sale;
-  consignor?: User;
-  consignee?: User;
 }
 
 export interface StockMovement {
@@ -216,6 +164,7 @@ export interface Return {
   consignmentId?: string | null;
   productId: string;
   quantity: number;
+  value: number;
   reason: string;
   status: ReturnStatus;
   requestedBy: string;
@@ -224,6 +173,8 @@ export interface Return {
   updatedAt?: string;
   product?: Product;
   consignment?: Consignment;
+  requestedByUser?: User | null;
+  processedByUser?: User | null;
 }
 
 export interface Notification {

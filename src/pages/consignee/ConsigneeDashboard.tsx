@@ -1,53 +1,38 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
-import { consignmentsApi, salesApi, paymentsApi } from "../../api";
-import { PaymentSummary } from "../../types";
-import { StatCard } from "../../components/common/StatCard";
+import { consignmentsApi, paymentsApi } from "../../api";
+import { PaymentSummary, Consignment } from "../../types";
+import { Badge } from "../../components/common/Badge";
 import { LoadingSpinner } from "../../components/common/LoadingSpinner";
+import { StatCard } from "../../components/common/StatCard";
 import {
   ShoppingCart,
   Boxes,
   DollarSign,
-  CheckCircle,
-  XCircle,
   CreditCard,
+  ArrowRight,
+  Send,
 } from "lucide-react";
-import { formatCurrency } from "../../utils/formatters";
+import { formatCurrency, formatDate } from "../../utils/formatters";
+import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 
 export const ConsigneeDashboard: React.FC = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
-  const [pendingConsignments, setPendingConsignments] = useState<any[]>([]);
-  const [recentSales, setRecentSales] = useState<any[]>([]);
-  const [totalCommission, setTotalCommission] = useState(0);
+  const [consignments, setConsignments] = useState<Consignment[]>([]);
   const [paymentSummary, setPaymentSummary] = useState<PaymentSummary | null>(null);
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [cRes, sRes, pRes] = await Promise.all([
+      const [cRes, pRes] = await Promise.all([
         consignmentsApi.getConsignments({ consigneeId: user?.id }),
-        salesApi.getSales(),
         paymentsApi.getSummary(),
       ]);
 
-      if (cRes.success && cRes.data) {
-        setPendingConsignments(
-          cRes.data.filter((c: any) => c.status === "PENDING"),
-        );
-      }
-      if (sRes.success && sRes.data) {
-        setRecentSales(sRes.data);
-        const comm = sRes.data.reduce(
-          (acc: number, s: any) => acc + Number(s.consigneeEarnings || 0),
-          0,
-        );
-        setTotalCommission(comm);
-      }
-      if (pRes.success && pRes.data) {
-        setPaymentSummary(pRes.data);
-      }
+      if (cRes.success && cRes.data) setConsignments(cRes.data);
+      if (pRes.success && pRes.data) setPaymentSummary(pRes.data);
     } catch (err) {
       console.error("Consignee dashboard error", err);
     } finally {
@@ -58,16 +43,6 @@ export const ConsigneeDashboard: React.FC = () => {
   useEffect(() => {
     if (user) fetchData();
   }, [user]);
-
-  const handleStatusUpdate = async (id: string, status: any) => {
-    try {
-      await consignmentsApi.updateStatus(id, status);
-      toast.success(`Consignment batch ${status.toLowerCase()}!`);
-      fetchData();
-    } catch (err: any) {
-      toast.error("Failed to update status");
-    }
-  };
 
   if (loading)
     return <LoadingSpinner fullPage label="Loading Consignee Portal..." />;
@@ -86,27 +61,44 @@ export const ConsigneeDashboard: React.FC = () => {
     }
   };
 
+  const pendingRequests = consignments.filter((c) => c.status === "REQUESTED");
+  const activeConsignments = consignments.filter((c) => c.status === "ACCEPTED");
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl lg:text-3xl font-black text-foreground tracking-tight">
-            Retail Consignee Portal
+            Consignee Portal
           </h1>
           <p className="text-xs text-muted-foreground mt-1">
-            Accept incoming product batches, sell items via POS, and track cash payments.
+            Request products from consignors, track accepted inventory, and monitor cash payments.
           </p>
         </div>
+
+        <Link
+          to="/consignee/browse"
+          className="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold shadow-lg transition flex items-center gap-1.5"
+        >
+          <ShoppingCart className="w-4 h-4" /> Request Products
+        </Link>
       </div>
 
       {/* Primary KPI Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-1 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <StatCard
-          title="Pending Incoming Batches"
-          value={pendingConsignments.length}
-          icon={Boxes}
+          title="Pending Requests"
+          value={pendingRequests.length}
+          icon={Send}
           color="amber"
-          description="Consignments awaiting your review"
+          description="Awaiting consignor acceptance"
+        />
+        <StatCard
+          title="Active Consignments"
+          value={activeConsignments.length}
+          icon={Boxes}
+          color="indigo"
+          description="Accepted inventory on hand"
         />
       </div>
 
@@ -119,7 +111,7 @@ export const ConsigneeDashboard: React.FC = () => {
                 <CreditCard className="w-5 h-5 text-primary" /> Cash Payment & Account Summary
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Reflects cash payments recorded by your consignor upon handover.
+                Accepted consignment value vs cash paid - advances reduce your balance.
               </p>
             </div>
             {getStatusBadge(paymentSummary.paymentStatus)}
@@ -146,54 +138,62 @@ export const ConsigneeDashboard: React.FC = () => {
 
             <div className="p-4 rounded-2xl bg-muted/40 border border-border">
               <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block">
-                Total Sales (Your Share)
+                Total Consigned Goods Value
               </span>
               <span className="text-xl font-black text-indigo-400 mt-1 block">
-                {formatCurrency(paymentSummary.totalSalesValue)}
+                {formatCurrency(paymentSummary.totalConsignedValue)}
               </span>
             </div>
           </div>
         </div>
       )}
 
-      {/* Pending Consignment Approvals */}
-      {pendingConsignments.length > 0 && (
-        <div className="p-6 rounded-3xl bg-amber-500/10 border border-amber-500/20 space-y-4">
-          <h3 className="text-sm font-bold text-amber-400 flex items-center gap-2">
-            <Boxes className="w-4 h-4" /> Action Required: Incoming Consignment Batches ({pendingConsignments.length})
+      {/* Recent Consignments */}
+      <div className="rounded-3xl bg-card border border-border p-6 flex flex-col">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-base font-bold text-card-foreground flex items-center gap-2">
+            <Boxes className="w-5 h-5 text-primary" /> My Consignment Batches
           </h3>
-          <div className="space-y-3">
-            {pendingConsignments.map((csg) => (
-              <div
-                key={csg.id}
-                className="p-4 rounded-2xl bg-card border border-border flex items-center justify-between gap-4 text-xs"
-              >
-                <div>
-                  <p className="font-extrabold text-card-foreground">{csg.code}</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
-                    From: {csg.consignor?.firstName} {csg.consignor?.lastName} •{" "}
-                    {csg.totalQuantity} items ({formatCurrency(csg.totalAmount)})
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handleStatusUpdate(csg.id, "ACCEPTED")}
-                    className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs shadow-md transition flex items-center gap-1"
-                  >
-                    <CheckCircle className="w-3.5 h-3.5" /> Accept Stock
-                  </button>
-                  <button
-                    onClick={() => handleStatusUpdate(csg.id, "REJECTED")}
-                    className="px-3.5 py-2 rounded-xl bg-secondary text-rose-500 hover:bg-rose-500/20 font-bold text-xs transition flex items-center gap-1"
-                  >
-                    <XCircle className="w-3.5 h-3.5" /> Reject
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+          <Link to="/consignee/inventory" className="text-xs text-primary hover:opacity-80 font-bold flex items-center gap-1">
+            View All <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
-      )}
+
+        <div className="overflow-x-auto flex-1">
+          <table className="w-full text-left text-xs">
+            <thead className="text-muted-foreground uppercase tracking-wider text-[10px] bg-muted/50">
+              <tr>
+                <th className="p-3 rounded-l-xl">Batch Code</th>
+                <th className="p-3">Consignor</th>
+                <th className="p-3">Qty</th>
+                <th className="p-3">Total Value</th>
+                <th className="p-3 rounded-r-xl">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border text-card-foreground font-medium">
+              {consignments.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="p-6 text-center text-muted-foreground text-xs">
+                    No consignments yet. Browse the catalog to request products.
+                  </td>
+                </tr>
+              ) : (
+                consignments.slice(0, 5).map((csg) => (
+                  <tr key={csg.id} className="hover:bg-muted/40 transition">
+                    <td className="p-3 font-bold text-primary">{csg.code}</td>
+                    <td className="p-3">{csg.consignor ? `${csg.consignor.firstName} ${csg.consignor.lastName}` : 'Consignor'}</td>
+                    <td className="p-3">{csg.totalQuantity} items</td>
+                    <td className="p-3 font-bold text-card-foreground">{formatCurrency(csg.totalAmount)}</td>
+                    <td className="p-3">
+                      <Badge status={csg.status} size="sm" />
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 };

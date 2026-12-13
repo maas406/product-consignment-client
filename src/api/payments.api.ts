@@ -2,9 +2,10 @@ import api from './axios';
 import { ApiResponse, Payment, PaymentCategory, PaymentSummary } from '../types';
 
 export interface CreatePaymentPayload {
-  receiverId: string;
+  payerId: string;
   amount: number;
   category?: PaymentCategory;
+  consignmentId?: string;
   notes?: string;
 }
 

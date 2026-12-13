@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
   LayoutDashboard,
@@ -12,6 +12,7 @@ import {
   Search,
   Building2,
   RotateCcw,
+  Send,
   X,
 } from 'lucide-react';
 
@@ -23,6 +24,7 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onCloseMobile }) => {
   const { user } = useAuth();
   const role = user?.role;
+  const location = useLocation();
 
   const consignorLinks = [
     { to: '/consignor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -37,7 +39,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onCloseMob
 
   const consigneeLinks = [
     { to: '/consignee/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/consignee/browse', label: 'Browse Products to Sell', icon: Search },
+    { to: '/consignee/browse', label: 'Browse & Request Products', icon: Search },
+    { to: '/consignee/requests', label: 'My Requests', icon: Send },
     { to: '/consignee/inventory', label: 'My Accepted Inventory', icon: Boxes },
     { to: '/consignee/payments', label: 'Cash Payments', icon: DollarSign },
     { to: '/consignee/returns', label: 'Product Returns', icon: RotateCcw },

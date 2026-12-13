@@ -23,8 +23,8 @@ export const MyConsignmentsPage: React.FC = () => {
 
   const [consigneeId, setConsigneeId] = useState('');
   const [notes, setNotes] = useState('');
-  const [items, setItems] = useState<Array<{ productId: string; quantity: number; unitPrice: number }>>([
-    { productId: '', quantity: 1, unitPrice: 0 },
+  const [items, setItems] = useState<Array<{ productId: string; quantity: number }>>([
+    { productId: '', quantity: 1 },
   ]);
 
   const fetchData = async () => {
@@ -52,16 +52,14 @@ export const MyConsignmentsPage: React.FC = () => {
   }, [user]);
 
   const handleAddItemRow = () => {
-    setItems([...items, { productId: '', quantity: 1, unitPrice: 0 }]);
+    setItems([...items, { productId: '', quantity: 1 }]);
   };
 
   const handleProductSelect = (index: number, productId: string) => {
-    const prod = myProducts.find((p) => p.id === productId);
     const updated = [...items];
     updated[index] = {
       productId,
       quantity: 1,
-      unitPrice: prod ? prod.unitPrice : 0,
     };
     setItems(updated);
   };
@@ -294,7 +292,7 @@ export const MyConsignmentsPage: React.FC = () => {
                     </div>
 
                     <div className="w-28 text-right font-bold text-emerald-500 text-xs">
-                      {formatCurrency(row.quantity * row.unitPrice)}
+                      {formatCurrency(row.quantity * (myProducts.find((p) => p.id === row.productId)?.unitPrice || 0))}
                     </div>
                   </div>
                 ))}

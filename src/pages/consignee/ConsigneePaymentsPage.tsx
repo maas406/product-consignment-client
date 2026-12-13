@@ -3,7 +3,7 @@ import { paymentsApi } from '../../api';
 import { Payment, PaymentSummary } from '../../types';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { StatCard } from '../../components/common/StatCard';
-import { DollarSign, Clock, CreditCard, Info } from 'lucide-react';
+import { DollarSign, Clock, CreditCard, Package, Info } from 'lucide-react';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import toast from 'react-hot-toast';
 
@@ -64,7 +64,7 @@ export const ConsigneePaymentsPage: React.FC = () => {
       <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 flex items-center gap-3 text-xs text-foreground font-medium">
         <Info className="w-5 h-5 text-primary shrink-0" />
         <p>
-          Cash payment receipts are recorded directly by your consignor when cash is received for sold goods. Recorded payments instantly update your balance below.
+          Cash payment receipts are recorded directly by your consignor when cash is received for sold goods. Each payment (including advance payments) automatically reduces your outstanding balance below.
         </p>
       </div>
 
@@ -78,32 +78,39 @@ export const ConsigneePaymentsPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             <StatCard
-              title="Total Sales (Your Share)"
-              value={formatCurrency(summary.totalSalesValue)}
-              icon={DollarSign}
+              title="Total Consigned Goods Value"
+              value={formatCurrency(summary.totalConsignedValue)}
+              icon={Package}
               color="emerald"
-              description="Your commission from total sales"
+              description="Total value of consignments you accepted"
             />
             <StatCard
               title="Total Cash Paid"
               value={formatCurrency(summary.totalCashPaid)}
               icon={DollarSign}
               color="cyan"
-              description="Cash payments you've made"
+              description="Payments recorded by your consignor (settlement & advance)"
             />
             <StatCard
               title="Outstanding Unpaid Balance"
               value={formatCurrency(summary.outstandingBalance)}
               icon={Clock}
               color="amber"
-              description="Remaining balance owed to consignors"
+              description="What you still owe (consigned value - payments - returns)"
             />
             <StatCard
               title="Advance Payment Credit"
               value={formatCurrency(summary.advanceAmount)}
               icon={CreditCard}
               color="violet"
-              description="Overpaid / Advance credit balance"
+              description="Overpaid / advance credit against future consignments"
+            />
+            <StatCard
+              title="Returned Goods Value"
+              value={formatCurrency(summary.totalReturnValue)}
+              icon={Package}
+              color="rose"
+              description="Value of goods returned to consignors"
             />
           </div>
         </div>

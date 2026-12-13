@@ -5,7 +5,7 @@ import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { Plus, RotateCcw } from 'lucide-react';
-import { formatDate } from '../../utils/formatters';
+import { formatDate, formatCurrency } from '../../utils/formatters';
 import toast from 'react-hot-toast';
 
 export const ConsigneeReturnsPage: React.FC = () => {
@@ -94,8 +94,10 @@ export const ConsigneeReturnsPage: React.FC = () => {
             <thead className="text-muted-foreground uppercase tracking-wider text-[10px] bg-muted/50 border-b border-border">
               <tr>
                 <th className="p-4">Return #</th>
+                <th className="p-4">Returned To (Consignor)</th>
                 <th className="p-4">Product Name</th>
                 <th className="p-4">Quantity</th>
+                <th className="p-4">Value</th>
                 <th className="p-4">Reason</th>
                 <th className="p-4">Status</th>
                 <th className="p-4">Date Requested</th>
@@ -104,7 +106,7 @@ export const ConsigneeReturnsPage: React.FC = () => {
             <tbody className="divide-y divide-border text-card-foreground font-medium">
               {returns.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-muted-foreground text-xs">
+                  <td colSpan={8} className="p-8 text-center text-muted-foreground text-xs">
                     No return requests logged yet.
                   </td>
                 </tr>
@@ -112,8 +114,16 @@ export const ConsigneeReturnsPage: React.FC = () => {
                 returns.map((ret) => (
                   <tr key={ret.id} className="hover:bg-muted/40 transition">
                     <td className="p-4 font-extrabold text-primary">{ret.returnNumber}</td>
+                    <td className="p-4 font-bold">
+                      {ret.consignment?.consignor
+                        ? `${ret.consignment.consignor.firstName} ${ret.consignment.consignor.lastName}`
+                        : ret.product?.consignor
+                        ? `${ret.product.consignor.firstName} ${ret.product.consignor.lastName}`
+                        : 'Consignor'}
+                    </td>
                     <td className="p-4 font-bold">{ret.product?.name || 'Product'}</td>
                     <td className="p-4 font-extrabold text-foreground">{ret.quantity} pcs</td>
+                    <td className="p-4 font-extrabold text-amber-500">{formatCurrency(ret.value || 0)}</td>
                     <td className="p-4 text-muted-foreground">{ret.reason}</td>
                     <td className="p-4">
                       <Badge status={ret.status} size="sm" />

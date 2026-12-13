@@ -1,18 +1,31 @@
 import api from './axios';
-import { ApiResponse } from '../types';
+import { ApiResponse, Consignment, Payment } from '../types';
 
 export interface DashboardReportData {
-  totalUsers?: number;
-  totalProducts?: number;
-  totalConsignments?: number;
-  totalSalesAmount?: number;
-  recentSales?: any[];
+  role: 'CONSIGNOR' | 'CONSIGNEE';
+  metrics: Record<string, number>;
   recentConsignments?: any[];
-  chartData?: any;
+}
+
+export interface ConsignmentReportSummary {
+  totalConsignments: number;
+  totalAmount: number;
+  totalQuantity: number;
+  byStatus: Record<string, { count: number; amount: number }>;
+}
+
+export interface ConsignmentReportData {
+  summary: ConsignmentReportSummary;
+  consignments: Consignment[];
+}
+
+export interface PaymentsReportData {
+  summary: { totalPayments: number; totalAmount: number };
+  payments: Payment[];
 }
 
 export interface ReportQueryParams {
-  period?: 'daily' | 'monthly' | 'yearly';
+  status?: string;
   startDate?: string;
   endDate?: string;
 }
@@ -22,8 +35,12 @@ export const reportsApi = {
     const res = await api.get<ApiResponse<DashboardReportData>>('/reports/dashboard');
     return res.data;
   },
-  getSalesReport: async (params?: ReportQueryParams) => {
-    const res = await api.get<ApiResponse<any>>('/reports/sales', { params });
+  getConsignmentReport: async (params?: ReportQueryParams) => {
+    const res = await api.get<ApiResponse<ConsignmentReportData>>('/reports/consignments', { params });
+    return res.data;
+  },
+  getPaymentsReport: async (params?: ReportQueryParams) => {
+    const res = await api.get<ApiResponse<PaymentsReportData>>('/reports/payments', { params });
     return res.data;
   },
 };

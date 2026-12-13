@@ -1,97 +1,154 @@
-# 🛍️ ConsignHub — Product Consignment Client Dashboard
+# ConsignHub — Product Consignment Client Dashboard
 
-A modern, high-performance web dashboard built with **React 19**, **TypeScript**, **Vite**, and **Tailwind CSS**. ConsignHub seamlessly connects **Product Consignors (Suppliers)** and **Retail Consignees (Retailers)** with real-time consignment tracking, cash payment logging, bidirectional product returns, and inventory control.
+A web dashboard for managing product consignment between **Consignors (suppliers)** and **Consignees (retailers)**. Built with **React 19**, **TypeScript**, **Vite**, and **Tailwind CSS**, it provides role-based portals for consignment requests, inventory, cash payments, balances, and returns.
 
----
+## Features
 
-## 🌟 Overview & Core Functionality
+### Consignor (Supplier) Portal
 
-ConsignHub simplifies product consignment management through tailored role-based portals:
+- **Dashboard** — consigned batch and supplied product totals plus balance overview.
+- **Product Catalog** — create and manage products with SKU, barcode, unit price, categories, and photos.
+- **Categories** — organize products into structured categories.
+- **Consignments & Requests** — dispatch consignment batches and accept, reject, or complete consignee requests.
+- **Cash Payments & Balances** — record cash received and track outstanding balances. The balance is calculated as the value of accepted consignments minus cash received and returned goods, so both parties see the same outstanding balance; overpayments become advance credit.
+- **Product Returns** — review return requests, approve/reject/complete returns with automatic restocking, or recall stock.
+- **Profile & Bank Settings** — update profile details, payout bank account information, and password.
 
-### 📦 Consignor (Supplier) Portal
-- **Dashboard Overview**: Key metrics including total earnings, active dispatches, and total supplied items.
-- **My Products Catalog**: Manage products with custom unit prices, SKU, barcodes, and stock levels.
-- **Add New Product**: Register items with categories, custom commission rates, and photos.
-- **Category Management**: Organize products into structured categories.
-- **Consignments & Requests**: Create consignment batches and dispatch products directly to retail consignees.
-- **Cash Payments & Balances**: Record cash payments received from consignees for sold goods, view audit trails, and monitor outstanding balance settlements.
-- **Product Returns & Restocking**: Review return requests from consignees, approve/reject/complete returns with automated inventory restock, or initiate stock recalls.
-- **Profile & Bank Settings**: Update profile details, payout bank account info (Bank Name, Account Number, Account Name), and change account passwords.
+### Consignee (Retailer) Portal
 
-### 🏪 Consignee (Retailer) Portal
-- **Dashboard Overview**: Track retail commission earnings, pending incoming stock batches, POS checkout totals, and a real-time **Cash Payment & Balance Reflection Card**.
-- **Browse Products to Sell**: Explore available consignor catalog items and request consignment dispatches.
-- **My Accepted Inventory**: Manage accepted consignment batches available for retail sale.
-- **Cash Payments Ledger**: View read-only cash receipts logged by consignors upon receiving cash handovers, with transparent unpaid balance calculations.
-- **Product Returns**: Initiate stock return requests for unsold, expired, or damaged items back to consignors and track approval statuses.
-- **Profile Settings**: Manage personal account information and update security passwords.
+- **Dashboard** — pending requests, active consignments, accepted goods value, and a cash payment/balance card.
+- **Browse Products** — explore consignor catalogs and request consignment dispatches.
+- **My Requests** — track the status of consignment requests sent to consignors.
+- **Accepted Inventory** — manage accepted batches available for sale.
+- **Cash Payments** — view read-only cash receipts logged by consignors and the resulting outstanding balance.
+- **Product Returns** — initiate return requests for unsold, expired, or damaged items and track approval.
+- **Profile Settings** — manage account information and password.
 
----
+## Tech Stack
 
-## 🛠️ Tech Stack & Styling Architecture
+- **Framework:** React 19 + TypeScript
+- **Build tool:** Vite
+- **Styling:** Tailwind CSS v4 using CSS variable design tokens (`bg-card`, `border-border`, `text-card-foreground`, `bg-input`, `bg-primary`, `bg-secondary`) for light/dark adaptation
+- **Routing:** React Router v7
+- **HTTP client:** Axios with JWT header injection and centralized interceptors
+- **Icons:** Lucide React
+- **Notifications:** React Hot Toast
 
-- **Core**: React 19, TypeScript, Vite
-- **Styling**: Tailwind CSS utilizing strict CSS variable tokens (`bg-card`, `border-border`, `text-card-foreground`, `bg-input`, `bg-primary`, `bg-secondary`) for light/dark mode adaptation.
-- **Icons**: Lucide React
-- **Routing**: React Router v7
-- **HTTP Client**: Axios with centralized request/response interceptors & JWT authentication header injection
-- **Notifications**: React Hot Toast
-
----
-
-## 📂 Project Structure
+## Project Structure
 
 ```text
-client/src/
-├── api/                    # Modular API services (auth, products, consignments, payments, returns, etc.)
-├── components/
-│   └── common/             # Reusable UI components (Sidebar, Navbar, Modal, StatCard, Badge, LoadingSpinner, ReceiptModal)
-├── context/                # React contexts (AuthContext, NotificationContext)
-├── layouts/                # App layout wrappers (DashboardLayout, AuthLayout)
-├── pages/
-│   ├── admin/              # Shared category management
-│   ├── consignee/          # Consignee dashboard, browse, inventory, payments, returns, profile
-│   ├── consignor/          # Consignor dashboard, products, consignments, payments, returns, profile
-│   └── public/             # Landing page, login, registration
-├── routes/                 # App routing definitions (ProtectedRoute, RoleRoute, AppRoutes)
-├── types/                  # TypeScript interfaces & enums
-└── utils/                  # Formatter helpers & currency formatters
+client/
+├── public/                  # Static assets (favicon, icons)
+├── src/
+│   ├── api/                 # Axios instance + modular API services
+│   ├── components/common/   # Reusable UI (Sidebar, Navbar, Modal, StatCard, Badge, LoadingSpinner)
+│   ├── context/             # AuthContext, NotificationContext
+│   ├── layouts/             # AuthLayout, DashboardLayout
+│   ├── pages/
+│   │   ├── public/          # Landing, Login, Register
+│   │   ├── consignor/       # Dashboard, products, consignments, payments, returns, profile
+│   │   ├── consignee/       # Dashboard, browse, requests, inventory, payments, returns, profile
+│   │   └── shared/          # Shared category management
+│   ├── routes/              # AppRoutes, ProtectedRoute, RoleRoute
+│   ├── types/               # TypeScript interfaces and enums
+│   └── utils/               # Currency/date formatters and helpers
+├── index.html
+├── vite.config.ts
+└── package.json
 ```
 
----
+## Getting Started
 
-## 🚀 Getting Started
+### Prerequisites
 
-### 1. Install Dependencies
+- Node.js 20+ (or Bun)
+- A running instance of the backend API
+
+### Install Dependencies
+
 ```bash
 npm install
+# or
+bun install
 ```
 
-### 2. Start Development Server
+### Environment Variables
+
+The API base URL is read from `VITE_API_URL`.
+
+| Variable       | Default                     | Description                         |
+| :------------- | :-------------------------- | :---------------------------------- |
+| `VITE_API_URL` | `http://localhost:3000/api` | Base URL for all backend API calls  |
+
+- **Development:** create a `.env.local` if you need to point at a different API, e.g. `VITE_API_URL=http://localhost:3000/api`.
+- **Production:** `.env.production` sets `VITE_API_URL=/api`, so the built app calls the API on the same origin it is served from.
+
+### Run the Development Server
+
 ```bash
 npm run dev
 ```
 
-The app will run locally at `http://localhost:5173`.
+The app runs at `http://localhost:5173`.
 
-### 3. Build for Production
+### Build for Production
+
 ```bash
 npm run build
 ```
 
-This compiles TypeScript and outputs production assets to `dist/`.
+Type-checks with `tsc -b` and outputs the production bundle to `dist/`.
 
----
+### Preview the Production Build
 
-## 🔒 User Roles & Navigation Summary
+```bash
+npm run preview
+```
 
-| Feature | Consignor Link | Consignee Link |
-| :--- | :--- | :--- |
-| **Dashboard** | `/consignor/dashboard` | `/consignee/dashboard` |
-| **Product Catalog / Browse** | `/consignor/products` | `/consignee/browse` |
-| **Add Product / Inventory** | `/consignor/products/new` | `/consignee/inventory` |
-| **Categories** | `/consignor/categories` | — |
-| **Consignments** | `/consignor/consignments` | — |
-| **Cash Payments** | `/consignor/payments` *(Record Payment Received)* | `/consignee/payments` *(View Cash Audit Log)* |
-| **Product Returns** | `/consignor/returns` *(Review/Approve/Restock)* | `/consignee/returns` *(Initiate Stock Return)* |
-| **Profile Settings** | `/consignor/profile` *(Bank & Payout info)* | `/consignee/profile` *(Account Info)* |
+## Available Scripts
+
+| Script            | Description                              |
+| :---------------- | :--------------------------------------- |
+| `npm run dev`     | Start the Vite development server        |
+| `npm run build`   | Type-check and build for production      |
+| `npm run preview` | Preview the production build locally     |
+| `npm run lint`    | Run ESLint across the project            |
+
+## Serving the App from the Backend
+
+In production the backend can serve the built frontend and uploaded product images from the same origin, so image paths such as `/uploads/...` resolve correctly.
+
+```bash
+# from the client directory
+npm run build
+
+# copy the bundle into the server's public folder
+rm -rf ../server/public && cp -r dist ../server/public
+
+# start the server (serves API + frontend + uploads)
+cd ../server && bun run src/index.ts
+```
+
+Open `http://localhost:3000`. Set `CLIENT_DIST_DIR` (default `public`) to serve from a different folder inside the server. The `public/` folder is git-ignored.
+
+## Authentication & Roles
+
+- Authentication uses JWT tokens stored in `localStorage` and injected into requests via an Axios request interceptor.
+- A `401` response clears the stored token and user (except on the login page).
+- `ProtectedRoute` guards authenticated areas; `RoleRoute` restricts pages by role (`CONSIGNOR` or `CONSIGNEE`).
+- Shared category management is available to consignors at `/consignor/categories`.
+
+## Routes
+
+| Feature                    | Consignor                          | Consignee                        |
+| :------------------------- | :--------------------------------- | :------------------------------- |
+| Dashboard                  | `/consignor/dashboard`             | `/consignee/dashboard`           |
+| Product Catalog / Browse   | `/consignor/products`              | `/consignee/browse`              |
+| Add Product / Requests     | `/consignor/products/new`          | `/consignee/requests`            |
+| Categories / Inventory     | `/consignor/categories`            | `/consignee/inventory`           |
+| Consignments               | `/consignor/consignments`          | —                                |
+| Cash Payments              | `/consignor/payments`              | `/consignee/payments`            |
+| Product Returns            | `/consignor/returns`               | `/consignee/returns`             |
+| Profile Settings           | `/consignor/profile`               | `/consignee/profile`             |
+
+Public routes: `/` (landing), `/login`, `/register`.

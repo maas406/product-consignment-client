@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { authApi } from '../../api';
-import { User as UserIcon, Lock, Save } from 'lucide-react';
+import { User as UserIcon, Lock, Save, Trash2 } from 'lucide-react';
+import { Modal } from '../../components/common/Modal';
+import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 export const ConsigneeProfilePage: React.FC = () => {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, logout } = useAuth();
+  const navigate = useNavigate();
   const [profileData, setProfileData] = useState({
     firstName: user?.firstName || '',
     lastName: user?.lastName || '',
@@ -18,6 +21,23 @@ export const ConsigneeProfilePage: React.FC = () => {
   });
 
   const [loading, setLoading] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    setDeleting(true);
+    try {
+      await authApi.deleteAccount();
+      toast.success('Account deleted successfully');
+      logout();
+      navigate('/');
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Failed to delete account');
+      setDeleteOpen(false);
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,6 +159,47 @@ export const ConsigneeProfilePage: React.FC = () => {
           </button>
         </div>
       </form>
+
+      {/* Danger Zone */}
+      <div className="p-6 rounded-3xl bg-card border border-rose-500/30 space-y-4">
+        <h3 className="text-base font-bold text-rose-500 flex items-center gap-2">
+          <Trash2 className="w-5 h-5" /> Danger Zone
+        </h3>
+        <p className="text-xs text-muted-foreground">
+          Permanently delete your account. This cannot be undone. You will be blocked from deleting an
+          account that still has active consignments or payment history.
+        </p>
+        <button
+          onClick={() => setDeleteOpen(true)}
+          className="px-5 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/40 text-xs font-bold transition flex items-center gap-2"
+        >
+          <Trash2 className="w-4 h-4" /> Delete My Account
+        </button>
+      </div>
+
+      <Modal isOpen={deleteOpen} onClose={() => setDeleteOpen(false)} title="Delete Account?" maxWidth="md">
+        <div className="space-y-4">
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            This action permanently deletes your account and all personal data. Any consignment batches
+            or payments tied to this account must first be cleared.
+          </p>
+          <div className="flex justify-end gap-3">
+            <button
+              onClick={() => setDeleteOpen(false)}
+              className="px-4 py-2.5 rounded-xl bg-secondary border border-border text-secondary-foreground text-xs font-bold transition"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleDeleteAccount}
+              disabled={deleting}
+              className="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition disabled:opacity-50"
+            >
+              {deleting ? 'Deleting...' : 'Yes, Delete My Account'}
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };
